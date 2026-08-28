@@ -138,55 +138,16 @@ function Cromulent:WorldMapButton_OnUpdate()
 				WorldMapFrameAreaDescription:SetText(string_gsub(WorldMapFrameAreaDescription:GetText(), " |cff.+$", "") .. levelText .. sizeText)
 			end
 		end
-		-- List the instances in the zone if it has any.
-		if T:DoesZoneHaveInstances(zone) then
-			if lastZone ~= zone then
-				-- Set lastZone so we don't keep grabbing this info in every Update.
-				lastZone = zone
-				table_insert(t, string_format("|cffffff00%s:|r", L["Instances"]))
-				-- Iterate over the instance list and insert them into t[]
-				for instance in T:IterateZoneInstances(zone) do
-					local complex = T:GetComplex(instance)
-					local low, high = T:GetLevel(instance)
-					local r1, g1, b1 = T:GetFactionColor(instance)
-					local r2, g2, b2 = T:GetLevelColor(instance)
-					local groupSize = T:GetInstanceGroupSize(instance)
-					local name = instance
-					if complex then
-						name = complex .. " - " .. instance
-					end
-					if low == high then
-						if groupSize > 0 then
-							table_insert(t, string_format("|cff%02x%02x%02x%s|r |cff%02x%02x%02x[%d]|r " .. L["%d-man"], r1 * 255, g1 * 255, b1 * 255, name, r2 * 255, g2 * 255, b2 * 255, high, groupSize))
-						else
-							table_insert(t, string_format("|cff%02x%02x%02x%s|r |cff%02x%02x%02x[%d]|r", r1 * 255, g1 * 255, b1 * 255, name, r2 * 255, g2 * 255, b2 * 255, high))
-						end
-					else
-						if groupSize > 0 then
-							table_insert(t, string_format("|cff%02x%02x%02x%s|r |cff%02x%02x%02x[%d-%d]|r " .. L["%d-man"], r1 * 255, g1 * 255, b1 * 255, name, r2 * 255, g2 * 255, b2 * 255, low, high, groupSize))
-						else
-							table_insert(t, string_format("|cff%02x%02x%02x%s|r |cff%02x%02x%02x[%d-%d]|r", r1 * 255, g1 * 255, b1 * 255, name, r2 * 255, g2 * 255, b2 * 255, low, high))
-						end
-					end
-				end
-				-- Add the fishing info to t[] if it exists.
-				if minFish and fishingSkillText then
-					table_insert(t, fishingSkillText)
-				end
-				-- OK, add all of the info from t[] into the zone info!
-				self.frame.text:SetText(table_concat(t, "\n"))
-				-- Reset t[], ready for the next run.
-				table_wipe(t)
-			end
-		else 	-- If the zone has no instances
-			-- Just set the fishing level text and be on our way.
-			if minFish and fishingSkillText then
-				self.frame.text:SetText(fishingSkillText)
-			else
-				self.frame.text:SetText("")
-			end
-			lastZone = nil
+		
+		-- Instance logic has been removed entirely.
+		-- Directly check and show fishing info if it exists.
+		if minFish and fishingSkillText then
+			self.frame.text:SetText(fishingSkillText)
+		else
+			self.frame.text:SetText("")
 		end
+		lastZone = nil
+
 	elseif not zone then
 		-- If we couldn't identify a valid zone at all, just blank it out.
 		lastZone = nil
